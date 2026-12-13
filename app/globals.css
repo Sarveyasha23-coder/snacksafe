@@ -365,3 +365,32 @@ body{background:#f7f8f4;color:#18251e;letter-spacing:-.015em}
 .studio-planner-note{padding:12px;border-radius:10px;background:#eaf1e6;color:#758273;font-size:10px;line-height:1.5}
 @media(max-width:850px){.studio-moods{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.snack-studio{padding:19px;margin:34px 0;border-radius:19px}.studio-heading h2{font-size:30px}.studio-stamp{padding:8px}.studio-stamp>span{font-size:21px}.studio-tabs{width:100%;justify-content:space-between}.studio-tabs button{padding:9px 10px;font-size:10px}.studio-moods{grid-template-columns:1fr 1fr;gap:7px}.studio-mood{padding:9px;grid-template-columns:27px 1fr;gap:2px 7px}.studio-mood>span{width:27px;height:27px}.studio-mood strong{font-size:9px}.studio-mood small{font-size:8px}.studio-products{grid-template-columns:1fr 1fr;gap:8px}.studio-product{padding:10px}.studio-product-image{height:95px}.studio-metrics{gap:5px}.studio-metrics>span{padding:6px}.studio-list-item{flex-wrap:wrap}.studio-list-item>div{flex-basis:100%}}
+
+/* Product passport + bilingual ingredient guide */
+.passport-panel{margin:28px 0;padding:26px;border:1px solid #dce6d9;border-radius:20px;background:linear-gradient(145deg,#f5f8f0,#fffdf7);display:grid;grid-template-columns:.85fr 1.15fr;gap:22px;align-items:center}
+.passport-copy h2{font:500 clamp(25px,3vw,34px)/1.1 Georgia,serif;letter-spacing:-.8px;margin:10px 0}
+.passport-copy p,.ingredient-guide-head p{font-size:12px;line-height:1.7;color:#738075}
+.passport-card{padding:21px;border-radius:15px;background:#1e4935;color:#f8f6e9;box-shadow:0 12px 32px #244c351c}
+.passport-card-top,.passport-card-bottom{display:flex;justify-content:space-between;gap:8px;font-size:8px;letter-spacing:1.4px;font-weight:800;color:#c2d6c2}
+.passport-card h3{font:500 25px/1.1 Georgia,serif;margin:23px 0 5px}
+.passport-card>p{font-size:10px;color:#c4d3c6}
+.passport-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:21px 0}
+.passport-metrics>div{padding:12px 9px;border-radius:9px;background:#ffffff12;display:flex;flex-direction:column;gap:8px}
+.passport-metrics small{font-size:8px;letter-spacing:1px;color:#c6d8c7}
+.passport-metrics strong{font-size:23px;font-weight:650}
+.passport-metrics em{font-size:9px;font-style:normal;font-weight:400;color:#d2e0d2}
+.passport-card-bottom{border-top:1px solid #ffffff2b;padding-top:12px;font-size:7px}
+.passport-experimental{display:block;margin-top:10px;color:#c6d8c7;font-size:9px}
+.passport-actions{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap}
+.passport-message{grid-column:1/-1;color:#3d704c;font-size:11px;margin:0}
+.ingredient-guide{margin:25px 0;padding:22px;border:1px solid #e3e9df;border-radius:17px;background:#fff}
+.ingredient-guide-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.ingredient-guide-head h3{font:500 25px Georgia,serif;margin:8px 0}
+.ingredient-guide-head p{margin:0}
+.ingredient-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
+.ingredient-guide-grid article{padding:13px;border:1px solid #e8ece5;border-radius:11px;background:#fafbf8;display:flex;flex-direction:column;gap:6px}
+.ingredient-guide-grid article strong{font-size:12px;color:#315b3d}
+.ingredient-guide-grid article span{font-size:11px;color:#718477}
+.ingredient-guide-grid article p,.ingredient-guide-grid article small{font-size:10px;line-height:1.55;color:#748076;margin:0}
+@media(max-width:700px){.passport-panel{grid-template-columns:1fr;padding:17px}.passport-actions{grid-column:auto}.ingredient-guide{padding:16px}.ingredient-guide-head{align-items:flex-start;flex-direction:column}.ingredient-guide-grid{grid-template-columns:1fr}.passport-card h3{font-size:22px}}
+@media print{body *{visibility:hidden!important}#nutrition-passport,#nutrition-passport *{visibility:visible!important}#nutrition-passport{position:absolute;left:0;top:0;width:100%;box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}

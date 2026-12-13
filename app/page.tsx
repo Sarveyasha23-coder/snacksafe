@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import BarcodeScanner from "@/components/BarcodeScanner";
 import SnackToolkit from "@/components/SnackToolkit";
+import ProductPassport from "@/components/ProductPassport";
+import IngredientGuide from "@/components/IngredientGuide";
 import { demos, inspectIngredients, SnackProduct } from "@/lib/products";
 import { scoreNutrition } from "@/lib/scoring";
 import { buildComparisonRows, comparisonScore, isStoredSnackProduct } from "@/lib/comparison";
@@ -487,6 +489,10 @@ export default function Home() {
             </div>
           )) : <p className="muted">No matching ingredient notes were identified by the current rules. This does not mean the product is risk-free.</p>}
         </div>
+
+        <IngredientGuide ingredients={selected.ingredients} />
+
+        <ProductPassport product={selected} />
 
         <div className="sectionhead" style={{ marginTop: 24 }}>
           <div><h2>Try these alternatives</h2><p>General ideas; compare actual labels and portion sizes.</p></div>

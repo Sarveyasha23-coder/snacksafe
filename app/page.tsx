@@ -7,6 +7,7 @@ import BarcodeScanner from "@/components/BarcodeScanner";
 import { demos, inspectIngredients, SnackProduct } from "@/lib/products";
 import { scoreNutrition } from "@/lib/scoring";
 import { buildComparisonRows, comparisonScore, isStoredSnackProduct } from "@/lib/comparison";
+import { forPortion, macroShare } from "@/lib/analytics";
 
 function concernClass(score: number | null) {
   if (score === null) return "pill unknown";
@@ -40,6 +41,8 @@ export default function Home() {
   const [catalogFilter, setCatalogFilter] = useState("all");
   const [sortBy, setSortBy] = useState("default");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [portionGrams, setPortionGrams] = useState(30);
+  const [nutritionView, setNutritionView] = useState<"portion" | "100g">("portion");
 
   useEffect(() => {
     try {
@@ -67,6 +70,8 @@ export default function Home() {
   }, [compareProducts, storageReady]);
 
   const analysis = useMemo(() => scoreNutrition(selected.nutrients), [selected]);
+  const portionNutrients = useMemo(() => forPortion(selected.nutrients, portionGrams), [selected, portionGrams]);
+  const macroDistribution = useMemo(() => macroShare(selected.nutrients), [selected]);
   const ingredientFindings = useMemo(() => inspectIngredients(selected), [selected]);
   const comparisonRows = useMemo(() => buildComparisonRows(compareProducts), [compareProducts]);
   const visibleProducts = useMemo(() => {
@@ -397,25 +402,55 @@ export default function Home() {
         </div>
         {analysis.missing.length > 0 && <p className="muted">Missing label data: {analysis.missing.join(", ")}.</p>}
 
-        <div className="nutrition-chart">
+        <div className="nutrition-chart advanced-analytics">
           <div className="sectionhead">
-            <div><h2>Nutrition at a glance</h2><p>Reported values per 100 g. Bars use a display scale, not a recommended daily limit.</p></div>
+            <div><h2>Advanced nutrition analytics</h2><p>Explore the label per 100 g or estimate what a portion contains.</p></div>
+            <span className="analytics-tag">LABEL INSIGHTS</span>
           </div>
+          <div className="analytics-controls">
+            <label>Portion size
+              <select value={portionGrams} onChange={event => setPortionGrams(Number(event.target.value))}>
+                <option value={15}>15 g · small handful</option>
+                <option value={25}>25 g · light snack</option>
+                <option value={30}>30 g · snack portion</option>
+                <option value={40}>40 g · larger portion</option>
+                <option value={50}>50 g · half pack example</option>
+                <option value={100}>100 g · label reference</option>
+              </select>
+            </label>
+            <div className="analytics-toggle" role="group" aria-label="Nutrition display basis">
+              <button type="button" className={nutritionView === "portion" ? "active" : ""} aria-pressed={nutritionView === "portion"} onClick={() => setNutritionView("portion")}>My portion</button>
+              <button type="button" className={nutritionView === "100g" ? "active" : ""} aria-pressed={nutritionView === "100g"} onClick={() => setNutritionView("100g")}>Per 100 g</button>
+            </div>
+          </div>
+          <div className="analytics-summary">
+            <div><span>Energy</span><strong>{(nutritionView === "portion" ? portionNutrients.energy : selected.nutrients.energy) === undefined ? "—" : `${Math.round((nutritionView === "portion" ? portionNutrients.energy! : selected.nutrients.energy!))}`}<small> kcal</small></strong><em>{nutritionView === "portion" ? `in ${portionGrams} g` : "per 100 g"}</em></div>
+            <div><span>Sugars</span><strong>{(nutritionView === "portion" ? portionNutrients.sugar : selected.nutrients.sugar) === undefined ? "—" : (nutritionView === "portion" ? portionNutrients.sugar! : selected.nutrients.sugar!).toFixed(1)}<small> g</small></strong><em>reported value</em></div>
+            <div><span>Protein</span><strong>{(nutritionView === "portion" ? portionNutrients.protein : selected.nutrients.protein) === undefined ? "—" : (nutritionView === "portion" ? portionNutrients.protein! : selected.nutrients.protein!).toFixed(1)}<small> g</small></strong><em>reported value</em></div>
+          </div>
+          <div className="sectionhead analytics-subhead"><div><h3>Nutrition breakdown</h3><p>{nutritionView === "portion" ? `Estimated amounts in a ${portionGrams} g portion` : "Reported amounts per 100 g"}</p></div></div>
           {([
             { key: "energy", label: "Energy", unit: "kcal", max: 600 },
-            { key: "sugar", label: "Sugars", unit: "g", max: 30 },
+            { key: "carbohydrate", label: "Carbohydrate", unit: "g", max: 100 },
+            { key: "sugar", label: "Total sugars", unit: "g", max: 30 },
+            { key: "fat", label: "Total fat", unit: "g", max: 100 },
             { key: "saturatedFat", label: "Saturated fat", unit: "g", max: 15 },
             { key: "salt", label: "Salt", unit: "g", max: 3 },
-            { key: "fiber", label: "Fibre", unit: "g", max: 10 },
-            { key: "protein", label: "Protein", unit: "g", max: 20 }
+            { key: "fiber", label: "Fibre", unit: "g", max: 15 },
+            { key: "protein", label: "Protein", unit: "g", max: 30 }
           ] as const).map(item => {
-            const value = selected.nutrients[item.key];
+            const values = nutritionView === "portion" ? portionNutrients : selected.nutrients;
+            const value = values[item.key];
             return <div className="nutrient-row" key={item.key}>
               <div className="nutrient-label"><strong>{item.label}</strong><span>{value === undefined ? "Not reported" : `${value.toFixed(1)} ${item.unit}`}</span></div>
               <div className="nutrient-track" role="progressbar" aria-label={item.label} aria-valuemin={0} aria-valuemax={item.max} aria-valuenow={value === undefined ? 0 : Math.min(value, item.max)}><span style={{ width: value === undefined ? "0%" : `${Math.min(100, (value / item.max) * 100)}%` }} /></div>
             </div>;
           })}
-          <p className="chart-note">Bar lengths are normalized only to make values easier to scan. They are not health thresholds. Missing values are not shown as zero.</p>
+          <div className="macro-panel">
+            <div><h3>Macronutrient energy split</h3><p>Estimated share of energy from carbohydrate, fat and protein.</p></div>
+            {macroDistribution ? <><div className="macro-stack" role="img" aria-label={`Carbohydrate ${macroDistribution.carbohydrate} percent, fat ${macroDistribution.fat} percent, protein ${macroDistribution.protein} percent`}><span style={{width:`${macroDistribution.carbohydrate}%`}}/><span style={{width:`${macroDistribution.fat}%`}}/><span style={{width:`${macroDistribution.protein}%`}}/></div><div className="macro-legend"><span>Carbs <strong>{macroDistribution.carbohydrate}%</strong></span><span>Fat <strong>{macroDistribution.fat}%</strong></span><span>Protein <strong>{macroDistribution.protein}%</strong></span></div></> : <p className="macro-missing">Not enough reported carbohydrate, fat and protein data to calculate a macro split.</p>}
+          </div>
+          <p className="chart-note">Portion figures are mathematical estimates scaled from per-100 g label data, not measured serving values. Bar lengths are display aids, not recommended limits. Missing values remain unknown and are never treated as zero.</p>
         </div>
 
         <div className="ingredient-panel">

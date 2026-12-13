@@ -37,13 +37,13 @@ export async function GET(req: NextRequest) {
     );
 
     const response = await fetch(url, {
-      headers: { "User-Agent": "SnackSafe/1.3 (product nutrition lookup)" },
-      signal: AbortSignal.timeout(8000),
+      headers: { "User-Agent": "SnackSafe/2.0 (product nutrition lookup)" },
+      signal: AbortSignal.timeout(10000),
       next: { revalidate: 3600 }
     });
     if (!response.ok) {
       return NextResponse.json(
-        { products: [], error: "Product database is temporarily unavailable. Please try again." },
+        { products: [], error: "Open Food Facts is temporarily unavailable. Please try again." },
         { status: 502 }
       );
     }
@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
     const data: unknown = await response.json();
     if (!data || typeof data !== "object" || !("products" in data) || !Array.isArray(data.products)) {
       return NextResponse.json(
-        { products: [], error: "The product database returned an unexpected response." },
+        { products: [], error: "The product catalogue returned an unexpected response." },
         { status: 502 }
       );
     }
@@ -74,7 +74,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       { products: [], error: timedOut
         ? "Product search took too long. Please try again."
-        : "Could not reach the product database. Please try again." },
+        : "Could not reach Open Food Facts. Check your connection and try again." },
       { status: timedOut ? 504 : 502 }
     );
   }

@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
     const rawProducts = data.products.filter(
       (product): product is Record<string, unknown> =>
         !!product && typeof product === "object" && !Array.isArray(product)
-        && typeof (product as Record<string, unknown>).product_name === "string"
+        && (typeof (product as Record<string, unknown>).product_name === "string" || typeof (product as Record<string, unknown>).product_name_en === "string")
     );
     const products = rawProducts.map(product => mapOff(product));
     const count = "count" in data && typeof data.count === "number" && Number.isFinite(data.count)

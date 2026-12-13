@@ -50,6 +50,7 @@ export default function Home() {
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
         if (Array.isArray(parsed)) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore the user's persisted comparison after browser hydration.
           setCompareProducts(parsed.filter(isStoredSnackProduct).slice(0, 3));
         }
       }
@@ -65,6 +66,7 @@ export default function Home() {
     try {
       window.localStorage.setItem("snacksafe:compare:v1", JSON.stringify(compareProducts));
     } catch {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Surface a storage failure after a persistence attempt.
       setCompareMessage("This browser could not save your comparison. It will remain available until you close this page.");
     }
   }, [compareProducts, storageReady]);

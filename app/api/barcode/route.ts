@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
     });
 
     if (!response.ok) {
-      return NextResponse.json({ error: "The Open Food Facts is temporarily unavailable. Please try again." }, { status: 502 });
+      return NextResponse.json({ error: "Open Food Facts is temporarily unavailable. Please try again." }, { status: 502 });
     }
 
     const data: unknown = await response.json();

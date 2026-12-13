@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import BarcodeScanner from "@/components/BarcodeScanner";
 import SnackToolkit from "@/components/SnackToolkit";
+import ProductPassport from "@/components/ProductPassport";
+import IngredientGuide from "@/components/IngredientGuide";
 import { demos, inspectIngredients, SnackProduct } from "@/lib/products";
 import { scoreNutrition } from "@/lib/scoring";
 import { buildComparisonRows, comparisonScore, isStoredSnackProduct } from "@/lib/comparison";
@@ -15,15 +17,17 @@ function concernClass(score: number | null) {
   return score <= 40 ? "pill good" : "pill";
 }
 
-function alternatives(product: SnackProduct) {
-  const category = (product.category || product.name).toLowerCase();
-  if (category.includes("biscuit") || category.includes("cookie") || category.includes("sweet")) {
-    return ["Fresh fruit", "Plain yoghurt", "Unsalted nuts"];
-  }
-  if (category.includes("chip") || category.includes("potato") || category.includes("namkeen")) {
-    return ["Roasted makhana", "Roasted chana", "Plain popcorn"];
-  }
-  return ["Roasted chana", "Fresh fruit", "Unsalted nuts"];
+function alternatives(product: SnackProduct, catalogue: SnackProduct[]) {
+  const tokens = (product.category || product.name).toLowerCase().split(/[^a-z0-9]+/).filter(token => token.length > 3);
+  const candidates = catalogue.filter(candidate =>
+    candidate.source === "Open Food Facts" &&
+    candidate.id !== product.id &&
+    (candidate.category || candidate.name).toLowerCase().split(/[^a-z0-9]+/).some(token => tokens.includes(token)) &&
+    candidate.nutrients.energy !== undefined
+  );
+  return candidates
+    .sort((a, b) => (a.nutrients.sugar ?? Number.POSITIVE_INFINITY) - (b.nutrients.sugar ?? Number.POSITIVE_INFINITY))
+    .slice(0, 4);
 }
 
 export default function Home() {
@@ -488,10 +492,14 @@ export default function Home() {
           )) : <p className="muted">No matching ingredient notes were identified by the current rules. This does not mean the product is risk-free.</p>}
         </div>
 
+        <IngredientGuide ingredients={selected.ingredients} />
+
+        <ProductPassport product={selected} />
+
         <div className="sectionhead" style={{ marginTop: 24 }}>
-          <div><h2>Try these alternatives</h2><p>General ideas; compare actual labels and portion sizes.</p></div>
+          <div><h2>Similar products in the catalogue</h2><p>Real products from the available catalogue, matched by category and sorted by reported sugar where possible.</p></div>
         </div>
-        <div className="alternatives">{alternatives(selected).map(item => <span className="alt" key={item}>✓ {item}</span>)}</div>
+        {alternatives(selected, products).length ? <div className="related-products">{alternatives(selected, products).map(item => <button type="button" className="related-product" key={item.id} onClick={() => { setSelected(item); document.getElementById("analysis")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><strong>{item.name}</strong><small>{item.brand}</small><span>{item.nutrients.sugar === undefined ? "Sugar not reported" : `${item.nutrients.sugar.toFixed(1)} g sugars / 100 g`}</span></button>)}</div> : <p className="muted">No sufficiently similar real catalogue products are currently available in this search. Try another category; we do not invent alternatives.</p>}
 
         <div className="notice"><strong>Important:</strong> SnackSafe’s score is an experimental, educational nutrition indicator using per-100 g values and prototype thresholds. It is not an official FSSAI rating, medical diagnosis, or probability of harm. A numerical score is withheld when fewer than 3 of 6 factors are available. Missing values are not treated as zero. Serving size, frequency, dietary needs and the full diet matter. Product data is community-contributed and may be incomplete or incorrect. Verify the physical package before making decisions.</div>
       </section>

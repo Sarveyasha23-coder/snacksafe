@@ -394,3 +394,11 @@ body{background:#f7f8f4;color:#18251e;letter-spacing:-.015em}
 .ingredient-guide-grid article p,.ingredient-guide-grid article small{font-size:10px;line-height:1.55;color:#748076;margin:0}
 @media(max-width:700px){.passport-panel{grid-template-columns:1fr;padding:17px}.passport-actions{grid-column:auto}.ingredient-guide{padding:16px}.ingredient-guide-head{align-items:flex-start;flex-direction:column}.ingredient-guide-grid{grid-template-columns:1fr}.passport-card h3{font-size:22px}}
 @media print{body *{visibility:hidden!important}#nutrition-passport,#nutrition-passport *{visibility:visible!important}#nutrition-passport{position:absolute;left:0;top:0;width:100%;box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.related-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.related-product{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:15px;border:1px solid #e2e9df;border-radius:12px;background:#fff;text-align:left;color:#294332;min-width:0}
+.related-product strong{font-size:12px;line-height:1.4}
+.related-product small{font-size:10px;color:#829086}
+.related-product span{font-size:10px;color:#4e7958;margin-top:auto}
+.related-product:hover{border-color:#8cad8d;transform:translateY(-2px);transition:transform .18s ease,border-color .18s ease}
+@media(max-width:700px){.related-products{grid-template-columns:repeat(2,minmax(0,1fr))}}

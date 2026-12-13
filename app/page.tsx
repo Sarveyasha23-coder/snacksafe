@@ -17,15 +17,17 @@ function concernClass(score: number | null) {
   return score <= 40 ? "pill good" : "pill";
 }
 
-function alternatives(product: SnackProduct) {
-  const category = (product.category || product.name).toLowerCase();
-  if (category.includes("biscuit") || category.includes("cookie") || category.includes("sweet")) {
-    return ["Fresh fruit", "Plain yoghurt", "Unsalted nuts"];
-  }
-  if (category.includes("chip") || category.includes("potato") || category.includes("namkeen")) {
-    return ["Roasted makhana", "Roasted chana", "Plain popcorn"];
-  }
-  return ["Roasted chana", "Fresh fruit", "Unsalted nuts"];
+function alternatives(product: SnackProduct, catalogue: SnackProduct[]) {
+  const tokens = (product.category || product.name).toLowerCase().split(/[^a-z0-9]+/).filter(token => token.length > 3);
+  const candidates = catalogue.filter(candidate =>
+    candidate.source === "Open Food Facts" &&
+    candidate.id !== product.id &&
+    (candidate.category || candidate.name).toLowerCase().split(/[^a-z0-9]+/).some(token => tokens.includes(token)) &&
+    candidate.nutrients.energy !== undefined
+  );
+  return candidates
+    .sort((a, b) => (a.nutrients.sugar ?? Number.POSITIVE_INFINITY) - (b.nutrients.sugar ?? Number.POSITIVE_INFINITY))
+    .slice(0, 4);
 }
 
 export default function Home() {

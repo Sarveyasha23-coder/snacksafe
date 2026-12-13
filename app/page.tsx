@@ -132,11 +132,16 @@ export default function Home() {
   return (
     <main className="shell">
       <header className="nav">
-        <div>
-          <div style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "1.2px", color: "#718078", marginBottom: "7px" }}>BUILT BY SARVEYASHA SODHIYA</div>
-          <div className="logo">🥬 Snack<span>Safe</span></div>
-        </div>
-        <div className="navtag">NUTRITION, MADE CLEAR</div>
+        <Link href="/" className="brand-lockup" aria-label="SnackSafe home">
+          <span className="brand-mark">S<span>✓</span></span>
+          <span><span className="logo">Snack<span>Safe</span></span><small>BUILT BY SARVEYASHA SODHIYA</small></span>
+        </Link>
+        <nav className="nav-links" aria-label="Main navigation">
+          <a href="#explore">Explore</a>
+          <a href="#compare-title">Compare</a>
+          <a href="#analysis">How it works</a>
+        </nav>
+        <span className="navtag"><i className="status-dot" /> NUTRITION, MADE CLEAR</span>
       </header>
 
       <section className="hero">
@@ -149,16 +154,26 @@ export default function Home() {
             <button className="primary" disabled={busy}>{busy ? "Searching…" : "Analyse snack →"}</button>
           </form>
           <div className="scan-actions">
-            <button className="secondary" onClick={() => setScannerOpen(true)} disabled={barcodeBusy}>▦ Scan barcode</button>
-            {barcodeBusy && <span className="muted">Looking up product…</span>}
+            <button className="secondary scan-button" onClick={() => setScannerOpen(true)} disabled={barcodeBusy}><span aria-hidden="true">▦</span> Scan a barcode</button>
+            {barcodeBusy && <span className="muted" role="status">Looking up product…</span>}
             {barcodeMessage && <span className="muted" role="status">{barcodeMessage}</span>}
+          </div>
+          <div className="quick-searches" aria-label="Popular searches">
+            <span>Try:</span>
+            {["Potato chips", "Biscuits", "Chocolate", "Instant noodles"].map(term => <button key={term} type="button" onClick={() => setQuery(term)}>{term}</button>)}
           </div>
           {error && <div className="error" role="alert">{error}</div>}
         </div>
-        <div className="hero-art"><div className="food-circle">🥜</div></div>
+        <div className="hero-art" aria-label="Illustration of a balanced snack bowl">
+          <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
+          <div className="food-circle"><span>🥑</span><span>🥕</span><span>🥜</span><span>🍓</span><span>🥒</span><span>🫐</span></div>
+          <div className="art-note note-top"><span className="note-icon">✳</span><span><strong>Know your food</strong><small>Read beyond the front label</small></span></div>
+          <div className="art-note note-bottom"><span className="note-check">✓</span><span><strong>Make informed choices</strong><small>One label at a time</small></span></div>
+          <span className="art-sparkle sparkle-one">✳</span><span className="art-sparkle sparkle-two">✦</span>
+        </div>
       </section>
 
-      <section>
+      <section id="explore">
         <div className="sectionhead">
           <div>
             <h2>{searched ? "Search results" : "Explore illustrative examples"}</h2>
@@ -263,7 +278,8 @@ export default function Home() {
         <p className="compare-disclaimer">A metric leader is highlighted only when every selected product has that nutrient reported. “Lowest” or “highest” applies to that one nutrient only; it does not mean the product is healthiest overall. Demo products contain illustrative values.</p>
       </section>
 
-      <section className="panel">
+      <section className="panel analysis-panel" id="analysis">
+        <div className="analysis-kicker"><span className="analysis-icon">✳</span><span><strong>YOUR SNACK, DECODED</strong><small>Clear information. Better-informed choices.</small></span></div>
         <div className="analysishead">
           <div>
             <div className="eyebrow">Product breakdown</div>
@@ -275,7 +291,7 @@ export default function Home() {
             <span className={concernClass(analysis.score)}>{analysis.band}</span>
           </div>
         </div>
-        <div className="bar"><span style={{ width: `${analysis.score ?? 0}%` }} /></div>
+        <div className="bar" role="img" aria-label={analysis.score === null ? "Score unavailable" : `Experimental concern indicator ${analysis.score} out of 100`}><span style={{ width: `${analysis.score ?? 0}%` }} /></div>
         <p className="muted">{analysis.summary} Confidence: {analysis.confidence}.</p>
 
         {selected.source === "Demo" && <div className="demo-warning">Illustrative demo data only — these are not verified values from a real manufacturer&apos;s package.</div>}
@@ -328,7 +344,11 @@ export default function Home() {
         <div className="notice"><strong>Important:</strong> SnackSafe’s score is an experimental, educational nutrition indicator using per-100 g values and prototype thresholds. It is not an official FSSAI rating, medical diagnosis, or probability of harm. A numerical score is withheld when fewer than 3 of 6 factors are available. Missing values are not treated as zero. Serving size, frequency, dietary needs and the full diet matter. Product data is community-contributed and may be incomplete or incorrect. Verify the physical package before making decisions.</div>
       </section>
 
-      <footer className="notice" style={{ border: 0, textAlign: "center" }}>Product data: Open Food Facts · Ingredient observations are limited keyword matches · SnackSafe prototype v1.3 · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></footer>
+      <footer className="site-footer">
+        <div className="footer-brand"><span className="brand-mark">S<span>✓</span></span><div><strong>SnackSafe</strong><small>Make every label a little clearer.</small></div></div>
+        <div className="footer-meta"><span>Product data: Open Food Facts</span><span>Built with care by Sarveyasha Sodhiya</span><span><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span></div>
+        <p>SnackSafe is an educational prototype. Product and ingredient data may be incomplete; always verify the physical package. Its experimental indicator is not an official FSSAI or medical rating.</p>
+      </footer>
       {scannerOpen && <BarcodeScanner onDetected={lookupBarcode} onClose={() => setScannerOpen(false)} />}
     </main>
   );

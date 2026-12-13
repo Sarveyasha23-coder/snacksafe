@@ -1,6 +1,6 @@
 export type Nutrients = {
   energy?: number; sugar?: number; saturatedFat?: number; salt?: number;
-  transFat?: number; fiber?: number; protein?: number;
+  transFat?: number; fiber?: number; protein?: number; carbohydrate?: number; fat?: number;
 };
 export type Factor = { key: string; label: string; score: number; detail: string; value?: number; unit?: string; available: boolean };
 export type Analysis = { score: number | null; band: string; factors: Factor[]; confidence: "Good" | "Limited" | "Insufficient"; missing: string[]; summary: string };

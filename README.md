@@ -1,4 +1,4 @@
-# SnackSafe 2.0
+# SnackSafe 2.1
 
 **Built by Sarveyasha Sodhiya**
 
@@ -21,9 +21,9 @@ No database credentials, migrations, database provisioning, or database connecti
 - Keep comparison selections on the current browser/device using localStorage.
 - Explore general snack alternatives and source product records.
 
-## Run locally
+## Requirements and local development
 
-Requirements: Node.js 20.9+ and npm.
+Requirements: Node.js 20.9+ (Node.js 22 recommended) and npm.
 
 ```bash
 npm install
@@ -39,7 +39,10 @@ npm test
 npm run lint
 npm run typecheck
 npm run build
+npm run test:api
 ```
+
+The API smoke test starts the built production server locally and checks readiness, security headers, invalid search/barcode payloads, malformed analysis JSON, schema validation, and a valid analysis response.
 
 ## API
 
@@ -56,11 +59,11 @@ The nutrition indicator is experimental and educational. It is not an official F
 
 Missing nutrient values are not treated as zero. Comparisons use values reported per 100 g; they do not automatically determine which product is healthiest overall. Demo products contain illustrative values and are labelled as such.
 
-## Deployment
+## Deployment and operational limits
 
 Deploy the Next.js application to Vercel or another compatible Node.js host. No database environment variables or migration commands are required. Ensure the host permits outbound HTTPS requests to `world.openfoodfacts.org`.
 
-The /api/health endpoint checks application readiness only; it does not guarantee that the external product catalogue is available.
+The `/api/health` endpoint checks application readiness only; it does not guarantee that the external product catalogue is available. Process-local cache and rate limits are per runtime instance and are not globally coordinated across serverless instances. Treat them as best-effort safeguards, not a substitute for an edge-level abuse-control service.
 
 ## Privacy
 

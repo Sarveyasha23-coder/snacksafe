@@ -73,7 +73,9 @@ export function mapOff(p: Record<string, unknown>): SnackProduct {
     salt: salt ?? (saltFromSodium !== undefined && saltFromSodium <= 100 ? saltFromSodium : undefined),
     transFat: finite(x["trans-fat_100g"]),
     fiber: finite(x["fiber_100g"]),
-    protein: finite(x["proteins_100g"])
+    protein: finite(x["proteins_100g"]),
+    carbohydrate: finite(x["carbohydrates_100g"]),
+    fat: finite(x["fat_100g"])
   };
   const present = Object.values(nutrients).filter(v => v !== undefined).length;
   const barcode = typeof (p.code ?? p._id) === "string" ? String(p.code ?? p._id) : "";

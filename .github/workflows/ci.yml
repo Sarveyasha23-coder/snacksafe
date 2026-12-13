@@ -2,7 +2,7 @@ name: SnackSafe CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, no-database-rebuild]
   pull_request:
     branches: [main]
 

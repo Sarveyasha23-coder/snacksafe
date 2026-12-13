@@ -497,9 +497,9 @@ export default function Home() {
         <ProductPassport product={selected} />
 
         <div className="sectionhead" style={{ marginTop: 24 }}>
-          <div><h2>Try these alternatives</h2><p>General ideas; compare actual labels and portion sizes.</p></div>
+          <div><h2>Similar products in the catalogue</h2><p>Real products from the available catalogue, matched by category and sorted by reported sugar where possible.</p></div>
         </div>
-        <div className="alternatives">{alternatives(selected).map(item => <span className="alt" key={item}>✓ {item}</span>)}</div>
+        {alternatives(selected, products).length ? <div className="related-products">{alternatives(selected, products).map(item => <button type="button" className="related-product" key={item.id} onClick={() => { setSelected(item); document.getElementById("analysis")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><strong>{item.name}</strong><small>{item.brand}</small><span>{item.nutrients.sugar === undefined ? "Sugar not reported" : `${item.nutrients.sugar.toFixed(1)} g sugars / 100 g`}</span></button>)}</div> : <p className="muted">No sufficiently similar real catalogue products are currently available in this search. Try another category; we do not invent alternatives.</p>}
 
         <div className="notice"><strong>Important:</strong> SnackSafe’s score is an experimental, educational nutrition indicator using per-100 g values and prototype thresholds. It is not an official FSSAI rating, medical diagnosis, or probability of harm. A numerical score is withheld when fewer than 3 of 6 factors are available. Missing values are not treated as zero. Serving size, frequency, dietary needs and the full diet matter. Product data is community-contributed and may be incomplete or incorrect. Verify the physical package before making decisions.</div>
       </section>

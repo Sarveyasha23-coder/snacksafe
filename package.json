@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsc --target ES2020 --module commonjs --moduleResolution node --outDir .test-build --rootDir . --skipLibCheck --strict lib/barcodes.ts lib/scoring.ts lib/products.ts lib/comparison.ts && node --test tests/*.test.cjs",
+    "test": "tsc --target ES2020 --module commonjs --moduleResolution node --outDir .test-build --rootDir . --skipLibCheck --strict lib/barcodes.ts lib/scoring.ts lib/products.ts lib/comparison.ts lib/analytics.ts && node --test tests/*.test.cjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

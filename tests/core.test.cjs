@@ -87,7 +87,7 @@ test("clamps invalid portion sizes and defaults to 100 g", () => {
 });
 
 test("calculates macro energy share only when all three macros are present", () => {
-  assert.deepEqual(macroShare({ carbohydrate: 50, fat: 10, protein: 10 }), { carbohydrate: 62, fat: 28, protein: 10 });
+  assert.deepEqual(macroShare({ carbohydrate: 50, fat: 10, protein: 10 }), { carbohydrate: 61, fat: 27, protein: 12 });
   assert.equal(macroShare({ carbohydrate: 50, fat: 10 }), null);
   assert.equal(macroShare({ carbohydrate: 0, fat: 0, protein: 0 }), null);
 });

@@ -39,6 +39,7 @@ export default function Home() {
   const [compareMessage, setCompareMessage] = useState("");
   const [catalogFilter, setCatalogFilter] = useState("all");
   const [sortBy, setSortBy] = useState("default");
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -114,6 +115,17 @@ export default function Home() {
     }
   }, []);
 
+  const snackCategories = [
+    { id: "namkeen", title: "Namkeen & bhujia", subtitle: "Sev, mixtures and savoury blends", query: "namkeen", icon: "🥣", tone: "mint" },
+    { id: "chips", title: "Chips & crisps", subtitle: "Potato, banana and masala chips", query: "potato chips", icon: "🥔", tone: "peach" },
+    { id: "biscuits", title: "Biscuits & cookies", subtitle: "Everyday biscuits and sweet treats", query: "Indian biscuits", icon: "🍪", tone: "cream" },
+    { id: "traditional", title: "Traditional sweets", subtitle: "Ladoo, chikki and Indian mithai", query: "Indian sweets", icon: "🍬", tone: "rose" },
+    { id: "roasted", title: "Roasted snacks", subtitle: "Makhana, chana and peanuts", query: "roasted chana", icon: "🥜", tone: "sage" },
+    { id: "instant", title: "Instant favourites", subtitle: "Noodles and quick snack cups", query: "instant noodles", icon: "🍜", tone: "lavender" },
+    { id: "bars", title: "Energy & cereal bars", subtitle: "Granola, muesli and snack bars", query: "cereal bars", icon: "🍫", tone: "sand" },
+    { id: "drinks", title: "Packaged drinks", subtitle: "Juices and ready-to-drink beverages", query: "packaged fruit juice", icon: "🧃", tone: "blue" }
+  ];
+
   async function searchProducts(term: string) {
     const cleaned = term.trim();
     if (cleaned.length < 2) {
@@ -121,6 +133,7 @@ export default function Home() {
       return;
     }
     setQuery(cleaned);
+    setActiveCategory(snackCategories.find(category => category.query === cleaned)?.id ?? null);
     setBusy(true);
     setError("");
     setSearched(true);
@@ -192,6 +205,34 @@ export default function Home() {
           <div className="art-note note-bottom"><span className="note-check">✓</span><span><strong>Make informed choices</strong><small>One label at a time</small></span></div>
           <span className="art-sparkle sparkle-one">✳</span><span className="art-sparkle sparkle-two">✦</span>
         </div>
+      </section>
+
+      <section className="discovery-section" aria-labelledby="discovery-title">
+        <div className="discovery-heading">
+          <div>
+            <div className="eyebrow">A taste of India</div>
+            <h2 id="discovery-title">Explore snack categories</h2>
+            <p>Start with a familiar favourite. Choose a category to search the product catalogue.</p>
+          </div>
+          <span className="discovery-count">08 CATEGORIES</span>
+        </div>
+        <div className="category-grid">
+          {snackCategories.map(category => (
+            <button
+              className={`category-card ${category.tone} ${activeCategory === category.id ? "category-active" : ""}`}
+              key={category.id}
+              type="button"
+              disabled={busy}
+              aria-pressed={activeCategory === category.id}
+              onClick={() => { setActiveCategory(category.id); void searchProducts(category.query); }}
+            >
+              <span className="category-icon" aria-hidden="true">{category.icon}</span>
+              <span className="category-copy"><strong>{category.title}</strong><small>{category.subtitle}</small></span>
+              <span className="category-arrow" aria-hidden="true">↗</span>
+            </button>
+          ))}
+        </div>
+        <p className="discovery-footnote">Catalogue coverage varies by product and region. A category search may return limited results; it does not imply every Indian brand is listed.</p>
       </section>
 
       <section id="explore">

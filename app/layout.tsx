@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SnackSafe — Know what’s inside your snack",
-  description: "Explore packaged-food labels, compare nutrition per 100 g, and make more informed everyday snack choices with transparent product data.",
+  title: "SnackSafe — India’s snack intelligence studio",
+  description: "Discover Indian snacks, scan packaged-food labels, compare nutrition, save favourites and build a personal snack shortlist with transparent product data.",
   applicationName: "SnackSafe",
   robots: { index: true, follow: true },
   openGraph: {

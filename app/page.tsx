@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import BarcodeScanner from "@/components/BarcodeScanner";
+import SnackToolkit from "@/components/SnackToolkit";
 import { demos, inspectIngredients, SnackProduct } from "@/lib/products";
 import { scoreNutrition } from "@/lib/scoring";
 import { buildComparisonRows, comparisonScore, isStoredSnackProduct } from "@/lib/comparison";
@@ -308,6 +309,8 @@ export default function Home() {
         </div>}
       </section>
 
+
+      <SnackToolkit products={products} onSelect={product => { setSelected(product); document.getElementById("analysis")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} onSearch={term => { void searchProducts(term); document.getElementById("explore")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} />
 
       <section className="compare-panel" aria-labelledby="compare-title">
         <div className="sectionhead compare-sectionhead">

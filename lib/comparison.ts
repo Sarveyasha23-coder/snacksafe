@@ -26,7 +26,9 @@ const metricDefinitions: Array<{
   { key: "saturatedFat", label: "Saturated fat", unit: "g/100 g", direction: "lower", note: "Lower saturated fat per 100 g is generally preferable." },
   { key: "transFat", label: "Trans fat", unit: "g/100 g", direction: "lower", note: "Lower declared trans fat is preferable. A reported zero may reflect rounding or label rules." },
   { key: "fiber", label: "Fibre", unit: "g/100 g", direction: "higher", note: "More fibre per 100 g; this metric alone does not establish overall product quality." },
-  { key: "protein", label: "Protein", unit: "g/100 g", direction: "higher", note: "More protein per 100 g; protein content alone does not establish overall product quality." }
+  { key: "protein", label: "Protein", unit: "g/100 g", direction: "higher", note: "More protein per 100 g; protein content alone does not establish overall product quality." },
+  { key: "carbohydrate", label: "Carbohydrate", unit: "g/100 g", direction: "lower", note: "Lower total carbohydrate per 100 g; this does not distinguish starch from sugars." },
+  { key: "fat", label: "Total fat", unit: "g/100 g", direction: "lower", note: "Lower total fat per 100 g; fat type and portion size also matter." }
 ];
 
 /**
@@ -73,7 +75,7 @@ export function isStoredSnackProduct(value: unknown): value is SnackProduct {
   if (candidate.sourceUrl !== undefined && (typeof candidate.sourceUrl !== "string" || !/^https:\/\/world\.openfoodfacts\.org\/product\/\d{8,14}$/.test(candidate.sourceUrl))) return false;
   if (candidate.image !== undefined && (typeof candidate.image !== "string" || !candidate.image.startsWith("https://") || candidate.image.length > 2048)) return false;
   const nutrientLimits: Record<ComparisonMetricKey, number> = {
-    energy: 1000, sugar: 100, salt: 100, saturatedFat: 100, transFat: 100, fiber: 100, protein: 100
+    energy: 1000, sugar: 100, salt: 100, saturatedFat: 100, transFat: 100, fiber: 100, protein: 100, carbohydrate: 100, fat: 100
   };
   const nutrientKeys = Object.keys(nutrientLimits) as ComparisonMetricKey[];
   return nutrientKeys.every(key => {

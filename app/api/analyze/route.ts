@@ -10,7 +10,9 @@ const schema = z.object({
   salt: z.number().finite().min(0).max(100).optional(),
   transFat: z.number().finite().min(0).max(100).optional(),
   fiber: z.number().finite().min(0).max(100).optional(),
-  protein: z.number().finite().min(0).max(100).optional()
+  protein: z.number().finite().min(0).max(100).optional(),
+  carbohydrate: z.number().finite().min(0).max(100).optional(),
+  fat: z.number().finite().min(0).max(100).optional()
 }).strict();
 
 export async function POST(req: NextRequest) {

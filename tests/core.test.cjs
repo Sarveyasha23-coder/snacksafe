@@ -69,3 +69,25 @@ test("demo products remain explicitly identified as illustrative", () => {
   assert.ok(demos.every(product => product.source === "Demo"));
   assert.ok(demos.every(product => product.quantity.includes("Illustrative example")));
 });
+
+const { forPortion, macroShare } = require("../.test-build/lib/analytics.js");
+
+test("scales reported nutrients to a portion and preserves missing values", () => {
+  const portion = forPortion({ energy: 500, sugar: 20, protein: 5 }, 30);
+  assert.equal(portion.energy, 150);
+  assert.equal(portion.sugar, 6);
+  assert.equal(portion.protein, 1.5);
+  assert.equal(portion.salt, undefined);
+});
+
+test("clamps invalid portion sizes and defaults to 100 g", () => {
+  assert.equal(forPortion({ energy: 500 }, 0).energy, 5);
+  assert.equal(forPortion({ energy: 500 }, 1000).energy, 2500);
+  assert.equal(forPortion({ energy: 500 }, Number.NaN).energy, 500);
+});
+
+test("calculates macro energy share only when all three macros are present", () => {
+  assert.deepEqual(macroShare({ carbohydrate: 50, fat: 10, protein: 10 }), { carbohydrate: 61, fat: 27, protein: 12 });
+  assert.equal(macroShare({ carbohydrate: 50, fat: 10 }), null);
+  assert.equal(macroShare({ carbohydrate: 0, fat: 0, protein: 0 }), null);
+});

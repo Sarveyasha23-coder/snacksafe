@@ -35,12 +35,18 @@ export default function SnackToolkit({ products, onSelect, onSearch }: Props) {
       const raw = localStorage.getItem("snacksafe:favourites:v1");
       if (raw) {
         const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed)) setSavedIds(parsed.filter((id): id is string => typeof id === "string").slice(0, 100));
+        if (Array.isArray(parsed)) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore browser-local favourites after hydration.
+          setSavedIds(parsed.filter((id): id is string => typeof id === "string").slice(0, 100));
+        }
       }
       const storedPlan = localStorage.getItem("snacksafe:plan:v1");
       if (storedPlan) {
         const parsed: unknown = JSON.parse(storedPlan);
-        if (Array.isArray(parsed)) setPlan(parsed.filter((id): id is string => typeof id === "string").slice(0, 3));
+        if (Array.isArray(parsed)) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore the browser-local snack plan after hydration.
+          setPlan(parsed.filter((id): id is string => typeof id === "string").slice(0, 3));
+        }
       }
     } catch {
       // Local storage is optional; the tool remains usable for this session.

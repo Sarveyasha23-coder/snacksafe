@@ -185,9 +185,9 @@ export default function Home() {
 
       <section className="hero">
         <div>
-          <div className="eyebrow">A smarter way to snack</div>
-          <h1>Know what’s<br />inside your snack.</h1>
-          <p>Search packaged foods, understand their nutrition, and discover everyday alternatives that help you make more informed choices.</p>
+          <div className="eyebrow">FOOD LABELS, FINALLY MADE HUMAN</div>
+          <h1>Look closer.<br/><span>Choose clearer.</span></h1>
+          <p>Scan the packet. Understand the ingredients. Compare the numbers. SnackSafe turns confusing food labels into clear, useful information.</p>
           <form className={`searchbox ${busy ? "loading" : ""}`} onSubmit={search}>
             <input aria-label="Search snacks" placeholder="Search chips, biscuits or namkeen…" value={query} onChange={event => setQuery(event.target.value)} />
             <button className="primary" disabled={busy}>{busy ? "Searching…" : "Analyse snack →"}</button>
@@ -203,12 +203,17 @@ export default function Home() {
           </div>
           {error && <div className="error" role="alert">{error}</div>}
         </div>
-        <div className="hero-art" aria-label="Illustration of a balanced snack bowl">
-          <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
-          <div className="food-circle"><span>🥑</span><span>🥕</span><span>🥜</span><span>🍓</span><span>🥒</span><span>🫐</span></div>
-          <div className="art-note note-top"><span className="note-icon">✳</span><span><strong>Know your food</strong><small>Read beyond the front label</small></span></div>
-          <div className="art-note note-bottom"><span className="note-check">✓</span><span><strong>Make informed choices</strong><small>One label at a time</small></span></div>
-          <span className="art-sparkle sparkle-one">✳</span><span className="art-sparkle sparkle-two">✦</span>
+        <div className="hero-art signature-art" aria-label="SnackSafe product intelligence preview">
+          <div className="signature-art-top"><span>THE LABEL, DECODED</span><span className="live-dot">● LIVE PREVIEW</span></div>
+          <div className="label-preview">
+            <div className="label-preview-head"><span className="label-symbol">S.</span><span><strong>SNACK INTELLIGENCE</strong><small>Know more than the front of the pack.</small></span></div>
+            <div className="label-preview-rule"/>
+            <div className="label-preview-title">A clearer look<br/>at what you eat.</div>
+            <div className="label-preview-metrics"><div><small>PORTION</small><strong>30<span>g</span></strong></div><div><small>ENERGY</small><strong>—<span>kcal</span></strong></div><div><small>LABEL DATA</small><strong>01<span>/03</span></strong></div></div>
+            <div className="label-preview-foot"><span>01&nbsp; SCAN</span><i/><span>02&nbsp; UNDERSTAND</span><i/><span>03&nbsp; COMPARE</span></div>
+          </div>
+          <div className="floating-note floating-note-a"><span>✳</span><div><strong>Ingredient clarity</strong><small>Read every detail</small></div></div>
+          <div className="floating-note floating-note-b"><span>↗</span><div><strong>Smarter comparisons</strong><small>Make data make sense</small></div></div>
         </div>
       </section>
 
@@ -286,8 +291,8 @@ export default function Home() {
                   </div>
                   <div className="productbottom">
                     <div>
-                      <div className="score">{result.score === null ? "—" : result.score}<small>{result.score === null ? "" : " /100"}</small></div>
-                      <div className="muted">{result.score === null ? "Insufficient label data" : "Experimental concern score"}</div>
+                      <div className="score">{product.nutrients.energy === undefined ? "—" : Math.round(product.nutrients.energy)}<small>{product.nutrients.energy === undefined ? "" : " kcal"}</small></div>
+                      <div className="muted">{product.nutrients.energy === undefined ? "Energy not reported" : "Reported energy · per 100 g"}</div>
                     </div>
                     <span className={concernClass(result.score)}>{result.band}</span>
                   </div>
@@ -367,20 +372,17 @@ export default function Home() {
       </section>
 
       <section className="panel analysis-panel" id="analysis">
-        <div className="analysis-kicker"><span className="analysis-icon">✳</span><span><strong>YOUR SNACK, DECODED</strong><small>Clear information. Better-informed choices.</small></span></div>
+        <div className="analysis-kicker"><span className="analysis-icon">✳</span><span><strong>THE SNACK INTELLIGENCE REPORT</strong><small>Label facts first. Helpful context second.</small></span></div>
         <div className="analysishead">
           <div>
-            <div className="eyebrow">Product breakdown</div>
+            <div className="eyebrow">YOUR SELECTED PRODUCT</div>
             <h2>{selected.name}</h2>
             <div className="muted">{selected.brand} · {selected.source}</div>
           </div>
-          <div style={{ textAlign: "right" }}>
-            <div className="scorebig">{analysis.score === null ? "—" : analysis.score}<small>{analysis.score === null ? "" : "/100"}</small></div>
-            <span className={concernClass(analysis.score)}>{analysis.band}</span>
-          </div>
+          <div className="report-status"><span className="report-status-dot"/><strong>LABEL REPORT</strong><small>{selected.dataCompleteness || "Demo data"}</small></div>
         </div>
-        <div className="bar" role="img" aria-label={analysis.score === null ? "Score unavailable" : `Experimental concern indicator ${analysis.score} out of 100`}><span style={{ width: `${analysis.score ?? 0}%` }} /></div>
-        <p className="muted">{analysis.summary} Confidence: {analysis.confidence}.</p>
+        <div className="report-intro"><span>WHAT THE LABEL TELLS US</span><p>{analysis.summary} <small>Data confidence: {analysis.confidence}.</small></p></div>
+        <details className="experimental-score-details"><summary>View experimental concern indicator <span>{analysis.score === null ? "Not available" : `${analysis.score}/100`}</span></summary><p>This prototype indicator is not an official FSSAI rating, medical assessment or overall health ranking. Review individual nutrient values below instead of relying on one number.</p></details>
 
         {selected.source === "Demo" && <div className="demo-warning">Illustrative demo data only — these are not verified values from a real manufacturer&apos;s package.</div>}
         <div className="data-chips">

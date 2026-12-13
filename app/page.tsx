@@ -37,6 +37,9 @@ export default function Home() {
   const [compareProducts, setCompareProducts] = useState<SnackProduct[]>([]);
   const [storageReady, setStorageReady] = useState(false);
   const [compareMessage, setCompareMessage] = useState("");
+  const [catalogFilter, setCatalogFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("default");
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -66,6 +69,16 @@ export default function Home() {
   const analysis = useMemo(() => scoreNutrition(selected.nutrients), [selected]);
   const ingredientFindings = useMemo(() => inspectIngredients(selected), [selected]);
   const comparisonRows = useMemo(() => buildComparisonRows(compareProducts), [compareProducts]);
+  const visibleProducts = useMemo(() => {
+    const rank: Record<string, number> = { "more-complete": 3, partial: 2, limited: 1 };
+    const filtered = products.filter(product => catalogFilter === "all" || product.dataCompleteness === catalogFilter);
+    return [...filtered].sort((a, b) => {
+      if (sortBy === "coverage") return (rank[b.dataCompleteness ?? "limited"] ?? 0) - (rank[a.dataCompleteness ?? "limited"] ?? 0);
+      if (sortBy === "sugar") return (a.nutrients.sugar ?? Number.POSITIVE_INFINITY) - (b.nutrients.sugar ?? Number.POSITIVE_INFINITY);
+      if (sortBy === "protein") return (b.nutrients.protein ?? -1) - (a.nutrients.protein ?? -1);
+      return 0;
+    });
+  }, [products, catalogFilter, sortBy]);
 
   const toggleComparison = useCallback((product: SnackProduct) => {
     const alreadyAdded = compareProducts.some(item => item.id === product.id);
@@ -102,31 +115,52 @@ export default function Home() {
     }
   }, []);
 
-  async function search(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!query.trim()) return;
+  const snackCategories = [
+    { id: "namkeen", title: "Namkeen & bhujia", subtitle: "Sev, mixtures and savoury blends", query: "namkeen", icon: "🥣", tone: "mint" },
+    { id: "chips", title: "Chips & crisps", subtitle: "Potato, banana and masala chips", query: "potato chips", icon: "🥔", tone: "peach" },
+    { id: "biscuits", title: "Biscuits & cookies", subtitle: "Everyday biscuits and sweet treats", query: "Indian biscuits", icon: "🍪", tone: "cream" },
+    { id: "traditional", title: "Traditional sweets", subtitle: "Ladoo, chikki and Indian mithai", query: "Indian sweets", icon: "🍬", tone: "rose" },
+    { id: "roasted", title: "Roasted snacks", subtitle: "Makhana, chana and peanuts", query: "roasted chana", icon: "🥜", tone: "sage" },
+    { id: "instant", title: "Instant favourites", subtitle: "Noodles and quick snack cups", query: "instant noodles", icon: "🍜", tone: "lavender" },
+    { id: "bars", title: "Energy & cereal bars", subtitle: "Granola, muesli and snack bars", query: "cereal bars", icon: "🍫", tone: "sand" },
+    { id: "drinks", title: "Packaged drinks", subtitle: "Juices and ready-to-drink beverages", query: "packaged fruit juice", icon: "🧃", tone: "blue" }
+  ];
+
+  async function searchProducts(term: string) {
+    const cleaned = term.trim();
+    if (cleaned.length < 2) {
+      setError("Enter at least two characters to search.");
+      return;
+    }
+    setQuery(cleaned);
+    setActiveCategory(snackCategories.find(category => category.query === cleaned)?.id ?? null);
     setBusy(true);
     setError("");
     setSearched(true);
+    setCatalogFilter("all");
+    setSortBy("default");
     try {
-      const response = await fetch(`/api/search?q=${encodeURIComponent(query.trim())}`);
+      const response = await fetch(`/api/search?q=${encodeURIComponent(cleaned)}`);
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Search failed.");
-      if (data.products.length) {
+      if (Array.isArray(data.products) && data.products.length) {
         setProducts(data.products);
         setSelected(data.products[0]);
       } else {
-        setProducts(demos);
-        setSelected(demos[0]);
-        setError("No matching products found. Showing clearly labelled illustrative examples instead.");
+        setProducts([]);
+        setError("No catalogue matches found. Try another spelling or search a broader snack category.");
       }
     } catch (err) {
-      setProducts(demos);
-      setSelected(demos[0]);
-      setError(err instanceof Error ? err.message : "Could not search right now. Showing illustrative examples.");
+      setProducts([]);
+      setError(err instanceof Error ? err.message : "Could not search right now. Please try again.");
     } finally {
       setBusy(false);
     }
+  }
+
+  async function search(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await searchProducts(query);
   }
 
   return (
@@ -160,7 +194,7 @@ export default function Home() {
           </div>
           <div className="quick-searches" aria-label="Popular searches">
             <span>Try:</span>
-            {["Potato chips", "Biscuits", "Chocolate", "Instant noodles"].map(term => <button key={term} type="button" onClick={() => setQuery(term)}>{term}</button>)}
+            {["Namkeen", "Bhujia", "Masala chips", "Indian biscuits", "Makhana", "Instant noodles"].map(term => <button key={term} type="button" disabled={busy} onClick={() => void searchProducts(term)}>{term}</button>)}
           </div>
           {error && <div className="error" role="alert">{error}</div>}
         </div>
@@ -173,16 +207,65 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="discovery-section" aria-labelledby="discovery-title">
+        <div className="discovery-heading">
+          <div>
+            <div className="eyebrow">A taste of India</div>
+            <h2 id="discovery-title">Explore snack categories</h2>
+            <p>Start with a familiar favourite. Choose a category to search the product catalogue.</p>
+          </div>
+          <span className="discovery-count">08 CATEGORIES</span>
+        </div>
+        <div className="category-grid">
+          {snackCategories.map(category => (
+            <button
+              className={`category-card ${category.tone} ${activeCategory === category.id ? "category-active" : ""}`}
+              key={category.id}
+              type="button"
+              disabled={busy}
+              aria-pressed={activeCategory === category.id}
+              onClick={() => { setActiveCategory(category.id); void searchProducts(category.query); }}
+            >
+              <span className="category-icon" aria-hidden="true">{category.icon}</span>
+              <span className="category-copy"><strong>{category.title}</strong><small>{category.subtitle}</small></span>
+              <span className="category-arrow" aria-hidden="true">↗</span>
+            </button>
+          ))}
+        </div>
+        <p className="discovery-footnote">Catalogue coverage varies by product and region. A category search may return limited results; it does not imply every Indian brand is listed.</p>
+      </section>
+
       <section id="explore">
         <div className="sectionhead">
           <div>
             <h2>{searched ? "Search results" : "Explore illustrative examples"}</h2>
-            <p>{searched ? "Choose a product to inspect its nutrition." : "Try the demo examples, or search the Open Food Facts catalogue."}</p>
+            <p>{searched ? "Choose a product to inspect its nutrition." : "Explore Indian snack categories or search the Open Food Facts catalogue."}</p>
           </div>
-          <span className="muted">{products.length} products</span>
+          <span className="muted">{visibleProducts.length} of {products.length} products</span>
         </div>
-        <div className="grid">
-          {products.map(product => {
+        <div className="catalog-controls" aria-label="Filter and sort product results">
+          <div className="catalog-filters">
+            <span>Data coverage</span>
+            {[
+              { value: "all", label: "All" },
+              { value: "more-complete", label: "More complete" },
+              { value: "partial", label: "Partial" },
+              { value: "limited", label: "Limited" }
+            ].map(filter => <button key={filter.value} type="button" className={catalogFilter === filter.value ? "filter-chip active" : "filter-chip"} aria-pressed={catalogFilter === filter.value} onClick={() => setCatalogFilter(filter.value)}>{filter.label}</button>)}
+          </div>
+          <label className="sort-control">Sort by
+            <select value={sortBy} onChange={event => setSortBy(event.target.value)}>
+              <option value="default">Relevance</option>
+              <option value="coverage">Data coverage</option>
+              <option value="sugar">Lower reported sugar</option>
+              <option value="protein">Higher reported protein</option>
+            </select>
+          </label>
+        </div>
+        {visibleProducts.length === 0 ? (
+          <div className="catalog-empty"><strong>No products match this view.</strong><p>Change the data-coverage filter or search another product. Missing values are never treated as zero.</p><button className="secondary" type="button" onClick={() => setCatalogFilter("all")}>Show all products</button></div>
+        ) : <div className="grid">
+          {visibleProducts.map(product => {
             const result = scoreNutrition(product.nutrients);
             const inComparison = compareProducts.some(item => item.id === product.id);
             return (
@@ -210,7 +293,7 @@ export default function Home() {
               </article>
             );
           })}
-        </div>
+        </div>}
       </section>
 
 
@@ -314,6 +397,27 @@ export default function Home() {
         </div>
         {analysis.missing.length > 0 && <p className="muted">Missing label data: {analysis.missing.join(", ")}.</p>}
 
+        <div className="nutrition-chart">
+          <div className="sectionhead">
+            <div><h2>Nutrition at a glance</h2><p>Reported values per 100 g. Bars use a display scale, not a recommended daily limit.</p></div>
+          </div>
+          {([
+            { key: "energy", label: "Energy", unit: "kcal", max: 600 },
+            { key: "sugar", label: "Sugars", unit: "g", max: 30 },
+            { key: "saturatedFat", label: "Saturated fat", unit: "g", max: 15 },
+            { key: "salt", label: "Salt", unit: "g", max: 3 },
+            { key: "fiber", label: "Fibre", unit: "g", max: 10 },
+            { key: "protein", label: "Protein", unit: "g", max: 20 }
+          ] as const).map(item => {
+            const value = selected.nutrients[item.key];
+            return <div className="nutrient-row" key={item.key}>
+              <div className="nutrient-label"><strong>{item.label}</strong><span>{value === undefined ? "Not reported" : `${value.toFixed(1)} ${item.unit}`}</span></div>
+              <div className="nutrient-track" role="progressbar" aria-label={item.label} aria-valuemin={0} aria-valuemax={item.max} aria-valuenow={value === undefined ? 0 : Math.min(value, item.max)}><span style={{ width: value === undefined ? "0%" : `${Math.min(100, (value / item.max) * 100)}%` }} /></div>
+            </div>;
+          })}
+          <p className="chart-note">Bar lengths are normalized only to make values easier to scan. They are not health thresholds. Missing values are not shown as zero.</p>
+        </div>
+
         <div className="ingredient-panel">
           <div className="sectionhead">
             <div>
@@ -321,8 +425,14 @@ export default function Home() {
               <p>Rule-based label observations, not an AI safety verdict.</p>
             </div>
           </div>
-          {selected.ingredients ? <p className="ingredient-text">{selected.ingredients}</p> : <p className="muted">Ingredient text is not available for this product in the database.</p>}
-          {selected.allergens && <p className="muted"><strong>Declared allergens:</strong> {selected.allergens}</p>}
+          <div className="ingredient-coverage">
+            <span className={selected.ingredients ? "coverage-dot available" : "coverage-dot"} />
+            <span>{selected.ingredients ? "Ingredient list available" : "Ingredient list not supplied by catalogue"}</span>
+            <span className="coverage-separator">·</span>
+            <span>{selected.allergens ? "Allergen declaration available" : "No allergen declaration supplied"}</span>
+          </div>
+          {selected.ingredients ? <p className="ingredient-text">{selected.ingredients}</p> : <p className="muted">Ingredient text is not available in the source record. This is unknown information, not an ingredient-free product.</p>}
+          {selected.allergens && <div className="declared-allergens"><strong>Source-declared allergens:</strong><p>{selected.allergens}</p></div>}
           {selected.additives && selected.additives.length > 0 && <p className="muted"><strong>Database additive tags:</strong> {selected.additives.join(", ")}</p>}
           {ingredientFindings.length ? ingredientFindings.map((finding, index) => (
             <div className="finding" key={`${finding.category}-${finding.ingredient}-${index}`}>

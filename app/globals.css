@@ -108,3 +108,66 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #8dc7
 @media(max-width:900px){.shell{padding:22px 22px 40px}.hero{gap:30px}.hero-art{min-height:320px}.food-circle{width:205px;height:205px;font-size:35px}.orbit-one{width:275px;height:275px}.orbit-two{width:350px;height:350px}.nav-links{gap:16px;margin-right:15px}.navtag{font-size:8px}}
 @media(max-width:700px){.shell{padding:17px 16px 34px}.nav{margin-bottom:33px;gap:10px;flex-wrap:wrap}.brand-mark{width:38px;height:38px}.nav-links{order:3;width:100%;margin:8px 0 0;justify-content:center;border-top:1px solid #e4eae2;padding-top:12px}.nav-links a{font-size:11px}.navtag{margin-left:auto;font-size:8px;padding:8px}.hero{grid-template-columns:1fr;gap:25px;margin-bottom:42px}.hero h1{font-size:clamp(46px,12vw,62px);letter-spacing:-3.6px}.hero>div:first-child>p{font-size:14px;line-height:1.7}.hero-art{min-height:275px;border-radius:24px}.food-circle{width:175px;height:175px;font-size:30px;padding:30px}.orbit-one{width:235px;height:235px}.orbit-two{width:295px;height:295px}.note-top{top:16px;right:10px}.note-bottom{bottom:15px;left:10px}.art-note{padding:9px 10px}.art-note strong{font-size:9px}.art-note small{font-size:8px}.quick-searches{gap:6px}.quick-searches button{font-size:9px}.sectionhead{align-items:flex-start}.sectionhead h2{font-size:20px}.grid{grid-template-columns:1fr;gap:12px}.product{border-radius:16px}.compare-panel,.analysis-panel{padding:17px;border-radius:18px}.analysishead h2{font-size:20px}.scorebig{font-size:43px}.footer-meta{gap:10px 17px}.site-footer{margin-top:28px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+
+/* SnackSafe discovery and nutrition dashboard */
+.catalog-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:-2px 0 17px;padding:13px 15px;border:1px solid #e4ebe2;border-radius:15px;background:#fbfcf9}
+.catalog-filters{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.catalog-filters>span,.sort-control{font-size:10px;color:#78867d;font-weight:750;letter-spacing:.25px}
+.filter-chip{border:1px solid #e2e9e1;background:white;color:#65746a;border-radius:999px;padding:7px 11px;font-size:10px;font-weight:700}
+.filter-chip:hover{border-color:#a9c5ad;color:#276447}
+.filter-chip.active{background:#e9f3e8;border-color:#b8d5bb;color:#216342}
+.sort-control{display:flex;align-items:center;gap:8px}
+.sort-control select{border:1px solid #e0e8df;border-radius:9px;background:#fff;color:#34473b;padding:8px 10px;font-size:11px}
+.catalog-empty{padding:28px;border:1px dashed #dce6da;border-radius:16px;background:#fbfcf9}
+.catalog-empty strong{font-size:14px}
+.catalog-empty p{font-size:12px;color:#78867d;line-height:1.6;margin:7px 0 14px}
+.nutrition-chart{margin:25px 0 6px;padding:20px;border:1px solid #e8eee6;border-radius:17px;background:linear-gradient(145deg,#fbfdf9,#f5f8f1)}
+.nutrition-chart .sectionhead{margin:0 0 16px}
+.nutrition-chart .sectionhead h2{font-size:17px}
+.nutrition-chart .sectionhead p{max-width:600px;line-height:1.5}
+.nutrient-row{display:grid;grid-template-columns:155px minmax(0,1fr);align-items:center;gap:15px;margin:13px 0}
+.nutrient-label{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.nutrient-label strong{font-size:11px;color:#425448}
+.nutrient-label span{font-size:10px;color:#718078;white-space:nowrap}
+.nutrient-track{height:9px;border-radius:99px;background:#e7ede4;overflow:hidden}
+.nutrient-track>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#70a77a,#b5c98c);transition:width .3s ease}
+.chart-note{font-size:10px;line-height:1.55;color:#89958c;margin:16px 0 0}
+.ingredient-coverage{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#f0f5ed;color:#65756a;font-size:10px}
+.coverage-dot{width:7px;height:7px;border-radius:50%;background:#c5a66b}
+.coverage-dot.available{background:#4e9665}
+.coverage-separator{color:#a0aaa1}
+.declared-allergens{padding:12px 13px;margin:12px 0;border:1px solid #f0e0d9;background:#fff8f5;border-radius:11px}
+.declared-allergens strong{font-size:11px;color:#865246}
+.declared-allergens p{font-size:12px;line-height:1.5;color:#705a54;margin:5px 0 0}
+@media(max-width:700px){.catalog-controls{align-items:flex-start}.catalog-filters{gap:6px}.sort-control{width:100%;justify-content:space-between}.sort-control select{flex:1;max-width:220px}.nutrition-chart{padding:15px}.nutrient-row{grid-template-columns:1fr;gap:6px}.nutrient-label{justify-content:space-between}}
+
+
+/* Indian snack discovery experience */
+.discovery-section{margin:10px 0 48px;padding:30px;border:1px solid #e4ebe1;border-radius:24px;background:linear-gradient(135deg,#fbfdf8 0%,#f3f7ed 100%);box-shadow:0 12px 36px #263c2410}
+.discovery-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:22px}
+.discovery-heading h2{font-size:27px;letter-spacing:-1.1px;margin:9px 0 7px;color:#1c3024}
+.discovery-heading p{font-size:12px;color:#78867d;line-height:1.65;margin:0;max-width:540px}
+.discovery-count{padding:8px 11px;border:1px solid #e0e9dc;border-radius:999px;background:#ffffffa8;color:#6e8171;font-size:9px;font-weight:800;letter-spacing:1.1px;white-space:nowrap}
+.category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.category-card{position:relative;display:flex;align-items:center;gap:12px;min-width:0;min-height:112px;padding:15px 13px;text-align:left;border:1px solid #e6ebe2;border-radius:16px;background:#fff;color:#26392d;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.category-card:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 12px 24px #253d2812;border-color:#b8cdb7}
+.category-card:focus-visible{outline:3px solid #8dc7a2;outline-offset:3px}
+.category-card:disabled{opacity:.65;cursor:wait}
+.category-card.category-active{border-color:#6f9f78;box-shadow:0 0 0 2px #6f9f7825}
+.category-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:14px;font-size:24px}
+.category-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.category-copy strong{font-size:11px;line-height:1.35;font-weight:800;letter-spacing:-.15px}
+.category-copy small{font-size:9px;line-height:1.45;color:#78867d}
+.category-arrow{position:absolute;right:11px;top:10px;font-size:12px;color:#9aa79b}
+.category-card.mint .category-icon{background:#e8f2e6}
+.category-card.peach .category-icon{background:#fff0e6}
+.category-card.cream .category-icon{background:#f7f0df}
+.category-card.rose .category-icon{background:#f8e9e9}
+.category-card.sage .category-icon{background:#eaf0df}
+.category-card.lavender .category-icon{background:#efebf8}
+.category-card.sand .category-icon{background:#f5ecdf}
+.category-card.blue .category-icon{background:#e8f1f6}
+.discovery-footnote{font-size:10px;line-height:1.6;color:#8a958b;margin:16px 1px 0}
+@media(max-width:950px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discovery-section{padding:23px}}
+@media(max-width:520px){.discovery-section{padding:18px;margin-bottom:34px;border-radius:19px}.discovery-heading{align-items:flex-start;flex-direction:column;gap:10px}.discovery-heading h2{font-size:23px}.category-grid{grid-template-columns:1fr;gap:9px}.category-card{min-height:83px;padding:11px 13px}.category-icon{width:42px;height:42px;flex-basis:42px}.category-copy strong{font-size:12px}.category-copy small{font-size:10px}}

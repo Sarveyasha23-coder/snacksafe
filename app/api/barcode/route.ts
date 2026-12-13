@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isValidGtin, sameGtin } from "@/lib/barcodes";
 import { mapOff } from "@/lib/products";
 import { enforceRateLimit } from "@/lib/rate-limit";
-import { getCached, saveProductRecord, setCached } from "@/lib/product-cache";
+import { getCached, setCached } from "@/lib/product-cache";
 
 export const runtime = "nodejs";
 export const revalidate = 0;
@@ -33,13 +33,13 @@ export async function GET(req: NextRequest) {
     ].join(",");
     const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=${encodeURIComponent(fields)}`;
     const response = await fetch(url, {
-      headers: { "User-Agent": "SnackSafe/1.2 (educational prototype)" },
-      signal: AbortSignal.timeout(8000),
+      headers: { "User-Agent": "SnackSafe/2.0 (barcode nutrition lookup)" },
+      signal: AbortSignal.timeout(10000),
       next: { revalidate: 3600 }
     });
 
     if (!response.ok) {
-      return NextResponse.json({ error: "The product database is temporarily unavailable. Please try again." }, { status: 502 });
+      return NextResponse.json({ error: "The Open Food Facts is temporarily unavailable. Please try again." }, { status: 502 });
     }
 
     const data: unknown = await response.json();
@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
     const product = { ...mapped, id: code, barcode: code, sourceUrl: `https://world.openfoodfacts.org/product/${encodeURIComponent(code)}` };
 
     await setCached(cacheKey, product, CACHE_TTL_SECONDS);
-    await saveProductRecord(product as ReturnType<typeof mapOff> & Record<string, unknown>);
+    
     return NextResponse.json({ product, cached: false }, { headers: CACHE_HEADERS });
   } catch {
     return NextResponse.json({ error: "Could not reach Open Food Facts. Check your connection and try again." }, { status: 502 });
